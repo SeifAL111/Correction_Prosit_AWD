@@ -8,6 +8,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -25,7 +27,9 @@ class JobApiIntegrationTest {
     private ObjectMapper mapper;
 
     private long post(String url, String body) throws Exception {
-        String json = mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(body))
+        String json = mvc.perform(MockMvcRequestBuilders.post(url)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return mapper.readTree(json).get("id").asLong();
@@ -90,7 +94,7 @@ class JobApiIntegrationTest {
 
     @Test
     void validationAndNotFound() throws Exception {
-        mvc.perform(post("/api/jobs").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(MockMvcRequestBuilders.post("/api/jobs").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"\",\"available\":true}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.name").exists())
@@ -104,6 +108,10 @@ class JobApiIntegrationTest {
 
         mvc.perform(get("/api/jobs/999")).andExpect(status().isNotFound());
         mvc.perform(get("/api/categories/999")).andExpect(status().isNotFound());
+    }
+
+    private MockHttpServletRequestBuilder post(String path) {
+        return null;
     }
 
     @Test
