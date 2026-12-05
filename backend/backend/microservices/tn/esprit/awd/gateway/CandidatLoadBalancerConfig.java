@@ -20,7 +20,7 @@ public class CandidatLoadBalancerConfig {
             LoadBalancerClientFactory loadBalancerClientFactory) {
         String name = environment.getProperty(LoadBalancerClientFactory.PROPERTY_NAME);
         return new RandomLoadBalancer(
-                loadBalancerClientFactory.getLazyProvider(name, ServiceInstanceListSupplier.class),
+                (org.springframework.beans.factory.ObjectProvider<ServiceInstanceListSupplier>) loadBalancerClientFactory.getProperties(name),
                 name);
     }
 }
